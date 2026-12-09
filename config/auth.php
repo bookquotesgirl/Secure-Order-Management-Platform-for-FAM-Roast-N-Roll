@@ -16,9 +16,9 @@ return [
     */
 
     'defaults' => [
-        'guard' => env('AUTH_GUARD', 'web'),
-        'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
-    ],
+    'guard' => env('AUTH_GUARD', 'tokens'),   // was 'web'
+    'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
+],
 
     /*
     |--------------------------------------------------------------------------
@@ -42,6 +42,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'tokens' => [
+        'driver' => 'token-cookie',
+        'provider' => 'users',
+    ],
     ],
 
     /*
