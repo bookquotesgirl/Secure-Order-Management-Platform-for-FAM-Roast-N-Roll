@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -25,9 +26,12 @@ return new class extends Migration
             $table->index(['status', 'created_at']);
         });
 
-        Schema::getConnection()->statement(
-            'ALTER TABLE role_change_requests ADD CONSTRAINT chk_sod CHECK (approver_id IS NULL OR approver_id <> requested_by)'
-        );
+       // SQLite (used by the PHPUnit suite and CI) cannot ALTER TABLE ... ADD CONSTRAINT.
+if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+    DB::statement(
+        'ALTER TABLE role_change_requests ADD CONSTRAINT chk_sod CHECK (approver_id IS NULL OR approver_id <> requested_by)'
+    );
+}
 
         // Periodic (e.g. quarterly) review of who holds which role.
         Schema::create('access_reviews', function (Blueprint $table) {
