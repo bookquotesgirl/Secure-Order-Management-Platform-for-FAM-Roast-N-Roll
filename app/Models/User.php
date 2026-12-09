@@ -44,6 +44,10 @@ class User extends Authenticatable
             })
             ->exists();
     }
+    public function hasMfa(): bool
+{
+    return $this->mfa_confirmed_at !== null;
+}
 
     /**
      * Cast database values into appropriate PHP types.
@@ -59,6 +63,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'password_changed_at' => 'datetime',
             'mfa_confirmed_at' => 'datetime',
+            'mfa_secret' => 'encrypted',
         ];
     }
 }

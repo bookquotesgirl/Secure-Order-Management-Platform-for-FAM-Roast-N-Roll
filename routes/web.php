@@ -5,6 +5,8 @@ use App\Models\Order;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Account\MfaSetupController;
+use App\Http\Controllers\Auth\MfaChallengeController;
 
 Route::get('/', function () {
     return view('home');
@@ -41,7 +43,22 @@ Route::post('/register', [RegisteredUserController::class, 'store'])
     ->name('register.store');
 
 // All order routes require an authenticated user.
-Route::middleware('auth')->group(function () {
+Route::middleware('guest')->group(function () {
+    Route::get('/mfa/challenge', [MfaChallengeController::class, 'show'])->name('mfa.challenge');
+    Route::post('/mfa/challenge', [MfaChallengeController::class, 'verify'])
+        ->middleware('throttle:10,1')->name('mfa.verify');
+});
+
+Route::middleware('auth')->prefix('account/security')->group(function () {
+    Route::get('/mfa', [MfaSetupController::class, 'show'])->name('mfa.setup');
+    Route::post('/mfa', [MfaSetupController::class, 'confirm'])
+        ->middleware('throttle:10,1')->name('mfa.confirm');
+    Route::post('/mfa/disable', [MfaSetupController::class, 'disable'])
+        ->middleware('throttle:5,1')->name('mfa.disable');
+});
+
+Route::middleware(['auth','mfa.enrolled'])->group(function () {
+
 
     // View permitted orders.
     Route::get('/orders', [OrderController::class, 'index'])

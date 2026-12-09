@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\LoginCompleter;
 use App\Services\TokenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,8 +18,9 @@ class LoginController extends Controller
 {
     private const MAX_ATTEMPTS = 5;
     private const LOCK_MINUTES = 15;
+    private const MFA_WINDOW_MINUTES = 5;
 
-    public function store(Request $request, TokenService $tokens, AuditLogger $audit): RedirectResponse
+    public function store(Request $request, LoginCompleter $login, AuditLogger $audit): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email', 'max:255'],
@@ -87,21 +89,21 @@ class LoginController extends Controller
             throw ValidationException::withMessages(['email' => $generic]);
         }
 
-        $user->forceFill([
-            'failed_login_attempts' => 0,
-            'locked_until' => null,
-            'last_login_at' => now(),
-        ])->save();
         RateLimiter::clear($key);
 
-        // New session id (CSRF/flash session) and a brand-new token family: no fixation.
-        $request->session()->regenerate();
-        $pair = $tokens->issue($user, $request);
-        $tokens->queueCookies($pair['access'], $pair['refresh']);
+        // Second factor: no tokens are issued until the code is verified.
+        if ($user->hasMfa()) {
+            $request->session()->regenerate();
+            $request->session()->put('mfa_pending', [
+                'user_id' => $user->id,
+                'expires' => now()->addMinutes(self::MFA_WINDOW_MINUTES)->timestamp,
+            ]);
+            $audit->record('auth.login.mfa_required', 'success', $user->id);
 
-        $audit->record('auth.login.success', 'success', $user->id);
+            return redirect()->route('mfa.challenge');
+        }
 
-        // MFA step plugs in here (Thursday): if the user has MFA, issue tokens only after the code is verified.
+        $login->complete($user, $request, ['mfa' => 'none']);
 
         return redirect()->intended('/')->with('status', 'Welcome back!');
     }
