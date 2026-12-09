@@ -1,0 +1,12 @@
+.mfa-card { max-width: 440px; margin: 48px auto; padding: 24px; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12); }
+.mfa-card h1 { margin-top: 0; }
+.mfa-card label { display: block; margin: 16px 0 4px; font-weight: 600; }
+.mfa-card input[type="text"], .mfa-card input[type="password"] { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; box-sizing: border-box; }
+.mfa-button { margin-top: 16px; width: 100%; padding: 12px; font-size: 16px; border: 0; border-radius: 8px; background: #b3261e; color: #fff; cursor: pointer; }
+.mfa-error { color: #b3261e; margin: 8px 0 0; }
+.mfa-notice { background: #fff4e5; padding: 10px 12px; border-radius: 8px; }
+.mfa-secret { font-family: monospace; font-size: 18px; letter-spacing: 1px; word-break: break-all; }
+.mfa-qr { width: 200px; margin: 12px 0; }
+.mfa-qr svg { width: 200px; height: 200px; }
+.mfa-codes { list-style: none; padding: 0; columns: 2; font-family: monospace; font-size: 16px; }
+.mfa-codes li { padding: 4px 0; }

@@ -46,6 +46,8 @@ class OrderAuthorizationTest extends TestCase
             'role_id' => $role->id,
             'branch_id' => $branch->id,
             'is_active' => true,
+                'mfa_confirmed_at' => $roleName === 'customer' ? null : now(),
+
         ])->save();
 
         return $user;

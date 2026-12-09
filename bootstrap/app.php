@@ -11,9 +11,15 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        //
-    })
+   ->withMiddleware(function (Middleware $middleware): void {
+    // Apply security headers to all responses, including unmatched routes.
+    $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
+    // Register custom middleware aliases.
+    $middleware->alias([
+        'mfa.enrolled' => \App\Http\Middleware\EnsureMfaEnrolled::class,
+    ]);
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
