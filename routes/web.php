@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\RoleChangeRequestController;
 use App\Http\Controllers\OrderController;
 use App\Models\Order;
 use Illuminate\Support\Facades\Route;
@@ -7,6 +8,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Account\MfaSetupController;
 use App\Http\Controllers\Auth\MfaChallengeController;
+
 
 Route::get('/', function () {
     return view('home');
@@ -77,5 +79,14 @@ Route::middleware(['auth','mfa.enrolled'])->group(function () {
         ->middleware('can:update,order')
         ->name('orders.update-status');
 
+    Route::middleware(['auth', 'mfa.enrolled'])->prefix('admin')->group(function () {
+    Route::get('/role-requests', [RoleChangeRequestController::class, 'index'])->name('role-requests.index');
+    Route::post('/role-requests', [RoleChangeRequestController::class, 'store'])
+        ->middleware('throttle:20,1')->name('role-requests.store');
+    Route::post('/role-requests/{roleChangeRequest}/approve', [RoleChangeRequestController::class, 'approve'])
+        ->whereNumber('roleChangeRequest')->name('role-requests.approve');
+    Route::post('/role-requests/{roleChangeRequest}/reject', [RoleChangeRequestController::class, 'reject'])
+        ->whereNumber('roleChangeRequest')->name('role-requests.reject');
+});
        
 });

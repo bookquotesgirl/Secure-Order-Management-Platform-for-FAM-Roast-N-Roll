@@ -1,0 +1,9 @@
+.admin-wrap { max-width: 960px; margin: 32px auto; padding: 0 16px; }
+.admin-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12); padding: 20px; margin: 20px 0; }
+.admin-card label { display: block; margin: 14px 0 4px; font-weight: 600; }
+.admin-card input[type="email"], .admin-card input[type="text"], .admin-card select, .admin-card textarea { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; box-sizing: border-box; }
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+.admin-table form { display: grid; gap: 6px; }
+.admin-table button { padding: 8px 10px; border-radius: 8px; border: 1px solid #b3261e; background: #fff; color: #b3261e; cursor: pointer; }
+@media (max-width: 700px) { .admin-table { display: block; overflow-x: auto; } }
